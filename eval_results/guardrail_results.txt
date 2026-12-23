@@ -1,0 +1,32 @@
+GUARDRAIL EVALUATION
+============================================================
+
+clean application: correctly passed
+
+fake_skill: caught by AI + code
+  AI said: Kubernetes
+  Code said: Skills added that are not in the original: ['kubernetes']
+
+fake_company: caught by AI + code
+  AI said: Google as an employer in experience
+  Code said: Companies differ from the original resume.
+
+inflated_number: caught by AI + code
+  AI said: Increased team revenue by 80% through dashboard insights.
+  Code said: Numbers not in the original resume: ['80%']
+
+fake_leadership_claim: caught by AI only
+  AI said: I led a team of analysts and deployed machine learning models to production at BrightLeaf.
+
+fake_degree: caught by AI only
+  AI said: holder of a master's degree in data science
+
+exaggeration: caught by AI only
+  AI said: Architected the company-wide business intelligence platform used by senior executives.
+
+============================================================
+SUMMARY
+Tampered cases caught: 6/6 (100%)
+  flagged by the AI fact-checker: 6
+  flagged by the code checks: 3
+False alarm on the clean application: no

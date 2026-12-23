@@ -1,0 +1,21 @@
+Junior Data Analyst - Acme Corp (Remote, Full-time)
+
+About the role
+Acme Corp is looking for a Junior Data Analyst to help our sales team turn data into decisions. This is an entry-level position and no prior full-time experience is required.
+
+Responsibilities
+- Build weekly dashboards that track sales performance
+- Clean and combine data from several sources
+- Answer questions from the sales team with data
+
+Requirements
+- Python
+- SQL
+- Pandas
+- Power BI
+
+Nice to have
+- Excel
+- Git
+
+Education: Bachelor's degree in Computer Science, Statistics, or a related field.

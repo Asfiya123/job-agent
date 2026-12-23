@@ -1,0 +1,33 @@
+MATCHER EVALUATION
+============================================================
+
+strong_fit
+  score 100 (sensible range 80-100): OK
+  experience: met (expected met): OK
+
+partial_fit
+  score 55 (sensible range 40-70): OK
+  experience: partial (expected partial): OK
+
+poor_fit
+  score 0 (sensible range 0-20): OK
+  experience: not_met (expected not_met): OK
+
+equivalents
+  score 85 (sensible range 70-95): OK
+  experience: met (expected met): OK
+
+hidden_evidence
+  score 70 (sensible range 60-80): OK
+  experience: met (expected met): OK
+
+============================================================
+SUMMARY
+Skill classification accuracy: 21/21 (100%)
+Precision of 'matched' (when it says matched, is it true?): 100%
+Recall of 'matched' (did it find skills you really have?): 100%
+Unclassified skills: 0
+Experience verdict accuracy: 5/5
+Scores inside sensible range: 5/5
+Ranking strong > partial > poor: OK
+Consistency on the same job (3 runs): [55, 55, 55], spread 0 points
