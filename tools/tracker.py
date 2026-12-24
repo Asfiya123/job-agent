@@ -1,18 +1,57 @@
 import os
 import sqlite3
+from contextvars import ContextVar
 from datetime import datetime
 
-DB_PATH = "data/tracker.db"
+# Each visitor session sets its own database path (see app.py)
+DB_PATH = ContextVar("db_path", default="data/tracker.db")
 STATUSES = ["saved", "applied", "interview", "offer", "rejected", "withdrawn"]
+_ready = set()
 
 
 def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+def _ensure(path: str) -> None:
+    """Create the database file and table if they don't exist yet."""
+    if path in _ready and os.path.exists(path):
+        return
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS applications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                company TEXT NOT NULL,
+                title TEXT NOT NULL,
+                location TEXT,
+                job_url TEXT,
+                score INTEGER,
+                status TEXT NOT NULL DEFAULT 'saved',
+                resume_text TEXT,
+                cover_letter TEXT,
+                notes TEXT,
+                created_at TEXT,
+                applied_date TEXT,
+                updated_at TEXT
+            )
+            """
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    _ready.add(path)
+
+
 def _query(sql: str, params: tuple = (), fetch: bool = False):
     """Run one SQL command. Returns rows if fetch=True, else the new row id."""
-    conn = sqlite3.connect(DB_PATH)
+    path = DB_PATH.get()
+    _ensure(path)
+    conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     try:
         cur = conn.execute(sql, params)
@@ -24,31 +63,10 @@ def _query(sql: str, params: tuple = (), fetch: bool = False):
 
 
 def init_db() -> None:
-    """Create the database and table if they don't exist yet."""
-    os.makedirs("data", exist_ok=True)
-    _query(
-        """
-        CREATE TABLE IF NOT EXISTS applications (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            company TEXT NOT NULL,
-            title TEXT NOT NULL,
-            location TEXT,
-            job_url TEXT,
-            score INTEGER,
-            status TEXT NOT NULL DEFAULT 'saved',
-            resume_text TEXT,
-            cover_letter TEXT,
-            notes TEXT,
-            created_at TEXT,
-            applied_date TEXT,
-            updated_at TEXT
-        )
-        """
-    )
+    _ensure(DB_PATH.get())
 
 
 def find_duplicate(company: str, title: str):
-    """Return an existing application for the same company and role, if any."""
     rows = _query(
         "SELECT * FROM applications WHERE lower(company)=? AND lower(title)=?",
         (company.strip().lower(), title.strip().lower()),
@@ -68,7 +86,6 @@ def add_application(
     status: str = "saved",
     notes: str = "",
 ) -> int:
-    """Save a new application and return its id."""
     if status not in STATUSES:
         raise ValueError(f"Status must be one of {STATUSES}")
     now = _now()
@@ -86,7 +103,6 @@ def add_application(
 
 
 def list_applications(status: str | None = None):
-    """Return all applications (newest first), optionally filtered by status."""
     if status:
         return _query(
             "SELECT * FROM applications WHERE status=? ORDER BY id DESC",
@@ -101,7 +117,6 @@ def get_application(app_id: int):
 
 
 def update_status(app_id: int, status: str, notes: str | None = None) -> bool:
-    """Change an application's status. Returns False if the id doesn't exist."""
     if status not in STATUSES:
         raise ValueError(f"Status must be one of {STATUSES}")
     current = get_application(app_id)
@@ -127,7 +142,6 @@ def delete_application(app_id: int) -> bool:
 
 
 def summary() -> dict:
-    """Count applications per status."""
     counts = {s: 0 for s in STATUSES}
     rows = _query(
         "SELECT status, COUNT(*) AS n FROM applications GROUP BY status", fetch=True
@@ -136,6 +150,3 @@ def summary() -> dict:
         counts[r["status"]] = r["n"]
     counts["total"] = sum(counts.values())
     return counts
-
-
-init_db()

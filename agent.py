@@ -8,6 +8,7 @@ from tools.job import JobPost, load_job_text, parse_job
 from tools.match import analyze_match, compute_score
 from tools.tailor import generate_application, fact_check, code_checks, render_resume_md
 from tools import tracker
+import workspace
 
 MAX_STEPS = 12
 
@@ -131,8 +132,10 @@ class JobAgent:
 
     # ---------- tools ----------
 
-    def tool_load_resume(self, path: str = "data/resume.pdf") -> dict:
-        cache = "data/resume.json"
+    def tool_load_resume(self, path: str = "") -> dict:
+        # Ignore any path the model supplies: it may only read this visitor's own upload
+        path = workspace.p("resume.pdf")
+        cache = workspace.p("resume.json")
         if _cache_is_fresh(cache, path):
             resume = Resume.model_validate_json(open(cache, encoding="utf-8").read())
         else:
@@ -148,8 +151,10 @@ class JobAgent:
             "jobs_count": len(resume.experience),
         }
 
-    def tool_load_job(self, path: str = "data/job.txt") -> dict:
-        cache = "data/job.json"
+    def tool_load_job(self, path: str = "") -> dict:
+        # Ignore any path the model supplies: it may only read this visitor's own job text
+        path = workspace.p("job.txt")
+        cache = workspace.p("job.json")
         if _cache_is_fresh(cache, path):
             job = JobPost.model_validate_json(open(cache, encoding="utf-8").read())
         else:
@@ -193,8 +198,8 @@ class JobAgent:
         problems = code_checks(s["resume"], application)
 
         resume_md = render_resume_md(s["resume"], application.tailored_resume)
-        open("data/tailored_resume.md", "w", encoding="utf-8").write(resume_md)
-        open("data/cover_letter.md", "w", encoding="utf-8").write(application.cover_letter)
+        open(workspace.p("tailored_resume.md"), "w", encoding="utf-8").write(resume_md)
+        open(workspace.p("cover_letter.md"), "w", encoding="utf-8").write(application.cover_letter)
 
         s["application"] = application
         s["resume_md"] = resume_md
@@ -203,7 +208,7 @@ class JobAgent:
         return {
             "safety_passed": s["safety_ok"],
             "safety_issues": s["safety_notes"],
-            "files_saved": ["data/tailored_resume.md", "data/cover_letter.md"],
+            "files_saved": ["tailored_resume.md", "cover_letter.md"],
         }
 
     def tool_save_to_tracker(self, status: str = "saved", notes: str = "") -> dict:
