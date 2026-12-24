@@ -1,5 +1,7 @@
 # Job Application Agent
 
+Why I built this" under the title makes it personal. For example: "I built this for my own job search, because tailoring a resume for every application is slow and it is easy to accidentally exaggerate.
+
 An AI agent that compares your resume with a job post, scores the match, rewrites your resume and cover letter for the role without inventing facts, and tracks your applications. Nothing is saved without your approval.
 
 Built with Python, Google Gemini, Streamlit, Pydantic, and SQLite.
